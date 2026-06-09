@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рекомендации - LitWave</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .recommendation-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+            background: white;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+            margin: 10px 0;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .nav-tabs .nav-link {
+            color: #667eea;
+            font-weight: 500;
+            border: none;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #764ba2;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+            gap: 10px;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        .btn-outline-primary {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .badge-rating {
+            background: #f5f5f5;
+            color: black;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .year-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .alert-gradient {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: none;
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-book-open"></i> LitWave
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'book_list' %}">
+                            <i class="fas fa-book"></i> Все книги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'recommendations' %}">
+                            <i class="fas fa-star"></i> Рекомендации
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i> Мой профиль</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> Регистрация
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Шапка страницы -->
+    <div class="recommendation-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <h1 class="display-4">
+                        <i class="fas fa-star"></i> Рекомендации
+                    </h1>
+                    <p class="lead">
+                        Откройте для себя лучшие книги и фильмы, подобранные специально для вас
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Сообщения -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Информация о любимых книгах -->
+        {% if user_liked_books %}
+        <div class="alert alert-gradient alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-heart text-danger"></i>
+            <strong>Рекомендации основаны на ваших любимых книгах:</strong>
+            {% for review in user_liked_books %}
+                <span class="badge bg-light text-dark me-2">{{ review.book.title }}</span>
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% else %}
+        <div class="empty-state mb-4">
+            <i class="fas fa-info-circle"></i>
+            <h4>Пока нет рекомендаций</h4>
+            <p class="text-muted">
+                Оцените несколько книг на 4 или 5 звезд, чтобы получить персональные рекомендации.
+            </p>
+            <a href="{% url 'book_list' %}" class="btn btn-gradient"> Найти книги для оценки
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Вкладки -->
+        <ul class="nav nav-tabs mb-4" id="recommendationTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="books-tab" data-bs-toggle="tab" data-bs-target="#books" type="button" role="tab">
+                    <i class="fas fa-book"></i> Книги
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="movies-tab" data-bs-toggle="tab" data-bs-target="#movies" type="button" role="tab">
+                    <i class="fas fa-film"></i> Фильмы
+                </button>
+            </li>
+        </ul>
+
+        <!-- Контент вкладок -->
+        <div class="tab-content">
+            <!-- Вкладка Книги - Персональные рекомендации -->
+            <div class="tab-pane fade show active" id="books" role="tabpanel">
+                {% if personal_recommendations %}
+                <div class="row">
+                    {% for book in personal_recommendations %}
+                    <div class="col-md-3 mb-4">
+                        <div class="card book-card h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2">
+                                    <span class="badge-rating">
+                                        <i class="fas fa-chart-line"></i> Рекомендуем
+                                    </span>
+                                </div>
+                                <h5 class="card-title">{{ book.title|truncatechars:30 }}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">{{ book.author|truncatechars:25 }}</h6>
+                                <div class="rating-stars mt-auto">
+                                    {% with avg_rating=book.avg_rating|default:0 %}
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star"></i>
+                                            {% elif forloop.counter <= avg_rating|add:"0.5"|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star-half-alt"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted ms-2">({{ avg_rating|floatformat:1 }})</span>
+                                    {% endwith %}
+                                </div>
+                                <a href="{% url 'book_detail' book.id %}" class="btn btn-sm btn-gradient mt-3 w-100">
+                                    <i class="fas fa-info-circle"></i> Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <h4>Нет персональных рекомендаций</h4>
+                    <p class="text-muted">Оцените несколько книг, и мы подберём для вас лучшие!</p>
+                    <a href="{% url 'book_list' %}" class="btn btn-gradient">
+                        <i class="fas fa-search"></i> Оценить книги
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Вкладка Фильмы - Популярные фильмы (без изменений) -->
+            <div class="tab-pane fade" id="movies" role="tabpanel">
+                {% if popular_movies %}
+                <div class="row">
+                    {% for movie in popular_movies %}
+                    <div class="col-md-3 mb-4">
+                        <div class="card book-card h-100">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">{{ movie.title|truncatechars:30 }}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">{{ movie.director|truncatechars:25 }}</h6>
+                                {% if movie.year %}
+                                    <span class="year-badge">{{ movie.year }}</span>
+                                {% endif %}
+                                <div class="rating-stars mt-auto">
+                                    {% with avg_rating=movie.avg_rating|default:0 %}
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star"></i>
+                                            {% elif forloop.counter <= avg_rating|add:"0.5"|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star-half-alt"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted ms-2">({{ avg_rating|floatformat:1 }})</span>
+                                    {% endwith %}
+                                </div>
+                                <a href="{% url 'movie_detail' movie.id %}" class="btn btn-sm btn-gradient mt-3 w-100">
+                                    <i class="fas fa-info-circle"></i> Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-film"></i>
+                    <h4>Нет фильмов</h4>
+                    <p class="text-muted">Пока нет добавленных фильмов. Скоро они появятся здесь!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Советы -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-secondary text-center">
+                    <i class="fas fa-lightbulb"></i>
+                    <strong>Совет:</strong> Чем больше вы оцениваете, тем точнее становятся рекомендации!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5><i class="fas fa-book-open"></i> LitWave</h5>
+                    <p class="small">Твоя персональная книжная полка. Открывай новые миры с каждой прочитанной книгой.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50 text-decoration-none">О проекте</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Контакты</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Помощь</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Социальные сети</h5>
+                    <div>
+                        <a href="#" class="text-white me-3"><i class="fab fa-telegram fa-2x"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-vk fa-2x"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-github fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <small>&copy; 2026 LitWave. Все права защищены.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

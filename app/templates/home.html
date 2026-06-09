@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LitWave - Твоя книжная полка</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 40px;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .rating-stars {
+            color: #ffc107;
+            margin: 10px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .genre-badge {
+            background: #e9ecef;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 3px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .genre-badge:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        footer {
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            background: #2c3e50;
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        footer .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #8da0f2 0%, #9664c9 100%);
+            color: white;
+            border: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #798fec 0%, #73489d 100%);
+            opacity: 0.9;
+            color: white;
+        }
+
+        .hero-section .btn-light {
+            background: white;
+            color: #667eea;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .hero-section .btn-light:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: white;
+            color: #764ba2;
+        }
+
+        .hero-section .btn-gradient {
+            transition: all 0.3s ease;
+        }
+
+        .hero-section .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Стили для топа популярных книг */
+        .top-books-list {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .top-book-item {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            gap: 20px;
+        }
+
+        .top-book-item:hover {
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .top-book-item:last-child {
+            border-bottom: none;
+        }
+
+        .top-book-rank {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .rank-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #cbd5e0;
+        }
+
+        .top-book-info {
+            flex: 2;
+        }
+
+        .top-book-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .top-book-author {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .top-book-stats {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .top-book-count {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            background: #e9ecef;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .top-book-count i {
+            color: #667eea;
+        }
+
+        .top-book-count span {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .top-book-count small {
+            font-size: 0.7rem;
+            color: #718096;
+        }
+
+        .top-book-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #fff3cd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .top-book-rating i {
+            color: #ffc107;
+        }
+
+        .top-book-rating span {
+            font-weight: bold;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .top-book-item {
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+
+            .top-book-rank {
+                flex-direction: row;
+                gap: 10px;
+                min-width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .rank-number {
+                font-size: 1.2rem;
+            }
+
+            .top-book-info {
+                flex: 1;
+                min-width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .top-book-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-book-open"></i> LitWave
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'book_list' %}">
+                            <i class="fas fa-book"></i> Все книги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'recommendations' %}">
+                            <i class="fas fa-star"></i> Рекомендации
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i> Мой профиль</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> Регистрация
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Герой-секция -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-book"></i> Добро пожаловать в LitWave!
+            </h1>
+            <p class="lead mb-4">
+                Открывай новые книги, делись впечатлениями и получай персонализированные рекомендации
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'book_list' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-search"></i> Искать книгу
+                </a>
+                {% if user.is_authenticated %}
+                <button class="btn btn-gradient btn-lg" data-bs-toggle="modal" data-bs-target="#addBookModal">
+                    <i class="fas fa-plus"></i> Добавить книгу
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-gradient btn-lg">
+                    <i class="fas fa-plus"></i> Добавить книгу
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Статистика -->
+        <div class="row mb-5">
+            <div class="col-md-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-book fa-2x" style="color: #667eea;"></i>
+                    <div class="stat-number">
+                        {% if user.is_authenticated %}
+                            {{ user_books_count }}
+                        {% else %}
+                            {{ books_count }}
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        {% if user.is_authenticated %}
+                            Книг в вашей библиотеке
+                        {% else %}
+                            Книг в библиотеке
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-star fa-2x" style="color: #667eea;"></i>
+                    <div class="stat-number">
+                        {% if user.is_authenticated %}
+                            {{ user_reviews_count }}
+                        {% else %}
+                            {{ total_reviews_count }}
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        {% if user.is_authenticated %}
+                            Ваших отзывов
+                        {% else %}
+                            Всего отзывов
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Топ популярных книг -->
+        <div class="mb-5">
+            <h2 class="mb-4">
+                <i class="fas fa-fire"></i> Популярное на платформе
+            </h2>
+            <div class="top-books-list">
+                {% if top_books %}
+                    {% for book in top_books %}
+                    <div class="top-book-item">
+                        <div class="top-book-rank">
+                            <span class="rank-number">#{{ forloop.counter }}</span>
+                        </div>
+                        <div class="top-book-info">
+                            <div class="top-book-title">{{ book.title }}</div>
+                            <div class="top-book-author">{{ book.author }}</div>
+                        </div>
+                        <div class="top-book-stats">
+                            <div class="top-book-count">
+                                <i class="fas fa-user-check"></i>
+                                <span>{{ book.added_count }}</span>
+                                <small>добавлений</small>
+                            </div>
+                            <div class="top-book-rating">
+                                <i class="fas fa-star"></i>
+                                <span>{{ book.avg_rating|floatformat:1|default:"0" }}</span>
+                            </div>
+                            <a href="{% url 'book_detail' book.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-chart-line fa-3x mb-3"></i>
+                        <p>Пока нет популярных книг. Ставьте оценки и добавляйте книги в свой профиль!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Персональные рекомендации (только для авторизованных) -->
+        {% if user.is_authenticated %}
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>
+                        <i class="fas fa-star"></i> Рекомендуем для вас
+                    </h2>
+                    <a href="{% url 'recommendations' %}" class="btn btn-link">Все рекомендации →</a>
+                </div>
+                <div class="row">
+                    {% for book in personal_recommendations %}
+                    <div class="col-md-3 mb-4">
+                        <div class="card book-card h-100 d-flex flex-column">
+                            <div class="card-body d-flex flex-column flex-grow-1">
+                                <h5 class="card-title">{{ book.title }}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">{{ book.author }}</h6>
+                                <div class="rating-stars">
+                                    {% with avg_rating=book.avg_rating|default:0 %}
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star"></i>
+                                            {% elif forloop.counter <= avg_rating|add:"0.5"|floatformat:"0"|add:"0" %}
+                                                <i class="fas fa-star-half-alt"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted ms-2">({{ avg_rating|floatformat:1 }})</span>
+                                    {% endwith %}
+                                </div>
+                                <p class="card-text small mt-2">{{ book.description|truncatewords:15 }}</p>
+                                <div class="mt-auto pt-3">
+                                    <a href="{% url 'book_detail' book.id %}" class="btn btn-sm btn-outline-primary w-100">
+                                        <i class="fas fa-info-circle"></i> Подробнее
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p class="text-center">Оцените несколько книг, чтобы получить рекомендации!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>
+                        <i class="fas fa-star"></i> Рекомендуем для вас
+                    </h2>
+                </div>
+                <div class="text-center py-5 bg-light rounded" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <i class="fas fa-sign-in-alt fa-3x mb-3" style="color: #667eea;"></i>
+                    <h4 class="mb-3">Авторизуйтесь, чтобы получить персональные рекомендации!</h4>
+                    <p class="text-muted mb-4">Оценивайте книги и получайте подборки, созданные специально для вас</p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'login' %}" class="btn btn-gradient">Войти</a>
+                        <a href="{% url 'register' %}" class="btn btn-outline-primary">Зарегистрироваться</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Недавно добавленные рецензии -->
+        <div class="mb-5">
+            <h2 class="mb-4">
+                <i class="fas fa-comments"></i> Последние рецензии
+            </h2>
+            <div class="list-group">
+                {% for review in recent_reviews %}
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">
+                            {{ review.user.username }} оценил(а) книгу
+                            {% if review.book and review.book.id %}
+                            <a href="{% url 'book_detail' review.book.id %}">"{{ review.book.title }}"</a>
+                            {% else %}
+                            "{{ review.book.title }}"
+                            {% endif %}
+                            на {{ review.rating }} звезд
+                        </h5>
+                        <small class="text-muted">{{ review.created_at|timesince }} назад</small>
+                    </div>
+                    {% if review.text %}
+                    <p class="mb-1">{{ review.text|truncatewords:30 }}</p>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="list-group-item">
+                    <p class="mb-1">Пока нет рецензий. Будьте первым!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 15px;">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5><i class="fas fa-book-open"></i> LitWave</h5>
+                    <p class="small">Твоя персональная книжная полка. Открывай новые миры с каждой прочитанной книгой.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50 text-decoration-none">О проекте</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Контакты</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Помощь</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Социальные сети</h5>
+                    <div>
+                        <a href="#" class="text-white me-3"><i class="fab fa-telegram fa-2x"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-vk fa-2x"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-github fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <small>&copy; 2026 LitWave.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS и зависимости -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Простая анимация при загрузке -->
+    <script>
+        // Можно добавить динамическое обновление статистики через AJAX позже
+        document.addEventListener('DOMContentLoaded', function() {
+            // Здесь можно добавить код для загрузки реальных данных
+            console.log('LitWave загружен!');
+        });
+    </script>
+
+        <!-- Модальное окно для оценки книги -->
+    <div class="modal fade" id="ratingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Оценить книгу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{% url 'add_review' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <input type="hidden" name="book_id" id="modal_book_id">
+                        <p>Оцените книгу <strong id="modal_book_title"></strong></p>
+                        <div class="mb-3">
+                            <label class="form-label">Ваша оценка:</label>
+                            <select name="rating" class="form-select" required>
+                                <option value="">Выберите оценку</option>
+                                <option value="1">1 - Ужасно</option>
+                                <option value="2">2 - Плохо</option>
+                                <option value="3">3 - Средне</option>
+                                <option value="4">4 - Хорошо</option>
+                                <option value="5">5 - Отлично!</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ваш отзыв (необязательно):</label>
+                            <textarea name="text" class="form-control" rows="3" placeholder="Поделитесь впечатлениями..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Передаем данные книги в модальное окно
+        const ratingModal = document.getElementById('ratingModal');
+        ratingModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const bookId = button.getAttribute('data-book-id');
+            const bookTitle = button.getAttribute('data-book-title');
+
+            const modalBookId = ratingModal.querySelector('#modal_book_id');
+            const modalBookTitle = ratingModal.querySelector('#modal_book_title');
+
+            modalBookId.value = bookId;
+            modalBookTitle.textContent = bookTitle;
+        });
+    </script>
+
+    <!-- Модальное окно для добавления книги -->
+    <div class="modal fade" id="addBookModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus-circle"></i> Добавить новую книгу
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{% url 'add_new_book' %}" id="addBookForm">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="book_title" class="form-label required">Название книги <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="book_title" name="title" required
+                                   placeholder="Введите название книги">
+                        </div>
+                        <div class="mb-3">
+                            <label for="book_author" class="form-label required">Автор <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="book_author" name="author" required
+                                   placeholder="Введите имя автора">
+                        </div>
+                        <div class="mb-3">
+                            <label for="book_rating" class="form-label required">Ваша оценка <span class="text-danger">*</span></label>
+                            <select class="form-select" id="book_rating" name="rating" required>
+                                <option value="">Выберите оценку</option>
+                                <option value="1">⭐ 1 - Ужасно</option>
+                                <option value="2">⭐⭐ 2 - Плохо</option>
+                                <option value="3">⭐⭐⭐ 3 - Средне</option>
+                                <option value="4">⭐⭐⭐⭐ 4 - Хорошо</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 - Отлично!</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="book_review" class="form-label">Ваш отзыв</label>
+                            <textarea class="form-control" id="book_review" name="review_text" rows="3"
+                                      placeholder="Поделитесь впечатлениями о книге... (необязательно)"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-gradient" id="submitBookBtn">
+                            <i class="fas fa-save"></i> Добавить книгу
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .required:after {
+            content: " *";
+            color: red;
+        }
+        .modal-header {
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            transition: opacity 0.3s ease;
+        }
+        .btn-gradient:hover {
+            opacity: 0.9;
+            color: white;
+        }
+    </style>
+
+    <script>
+        // Валидация формы перед отправкой
+        document.getElementById('addBookForm').addEventListener('submit', function(e) {
+            const title = document.getElementById('book_title').value.trim();
+            const author = document.getElementById('book_author').value.trim();
+            const rating = document.getElementById('book_rating').value;
+
+            if (!title) {
+                e.preventDefault();
+                alert('Пожалуйста, введите название книги');
+                return false;
+            }
+            if (!author) {
+                e.preventDefault();
+                alert('Пожалуйста, введите имя автора');
+                return false;
+            }
+            if (!rating) {
+                e.preventDefault();
+                alert('Пожалуйста, выберите оценку');
+                return false;
+            }
+
+            // Показываем индикатор загрузки
+            const submitBtn = document.getElementById('submitBookBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Добавление...';
+        });
+    </script>
+
+</body>
+</html>

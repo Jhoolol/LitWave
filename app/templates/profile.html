@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль - LitWave</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .book-item {
+            transition: transform 0.3s ease;
+        }
+        .book-item:hover {
+            transform: translateX(5px);
+        }
+        .rating-stars i {
+            color: #ffc107;
+        }
+        .text-white-50 {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .bg-white.bg-opacity-10 {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-book-open"></i> LitWave
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'book_list' %}">
+                            <i class="fas fa-book"></i> Все книги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'recommendations' %}">
+                            <i class="fas fa-star"></i> Рекомендации
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i> Мой профиль</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> Регистрация
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Шапка профиля -->
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="fas fa-user-circle fa-5x"></i>
+                </div>
+                <div class="col-md-8">
+                    <!-- Имя и фамилия -->
+                    <h1>
+                        {% if user.first_name or user.last_name %}
+                            {{ user.first_name }} {{ user.last_name }}
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                    </h1>
+
+                    <!-- Возраст -->
+                    {% if user_profile.age %}
+                    <p class="mb-1">
+                        <i class="fas fa-birthday-cake"></i> {{ user_profile.age }} лет
+                    </p>
+                    {% endif %}
+
+                    <!-- Username (чуть меньше) -->
+                    <p class="mb-1 text-white-50">
+                        <i class="fas fa-at"></i> {{ user.username }}
+                    </p>
+
+                    <!-- Email -->
+                    <p class="mb-2 text-white-50">
+                        <i class="fas fa-envelope"></i> {{ user.email }}
+                    </p>
+
+                    <!-- Описание профиля -->
+                    {% if user_profile.profile_description %}
+                    <div class="mt-2 p-2 bg-white bg-opacity-10 rounded">
+                        <i class="fas fa-quote-left me-1"></i>
+                        {{ user_profile.profile_description }}
+                    </div>
+                    {% else %}
+                    <div class="mt-2 text-white-50 small">
+                        <i class="fas fa-info-circle"></i> Расскажите о себе в редактировании профиля
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-2 text-end">
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-light">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Статистика -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-star fa-2x" style="color: #798fec;"></i>
+                    <div class="stat-number" style="color: #1f1f1f;">{{ total_reviews }}</div>
+                    <div class="text-muted">Всего оценок</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-heart fa-2x" style="color: #798fec;"></i>
+                    <div class="stat-number" style="color: #1f1f1f;">{{ favorite_books.count }}</div>
+                    <div class="text-muted">Избранных книг</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-check-circle fa-2x" style="color: #798fec;"></i>
+                    <div class="stat-number" style="color: #1f1f1f;">{{ user_profile.read_books.count }}</div>
+                    <div class="text-muted">Прочитано книг</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Мои рецензии -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-comments"></i> Мои рецензии</h4>
+                    </div>
+                    <div class="card-body">
+                        {% for review in user_reviews %}
+                        <div class="book-item mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5>
+                                        <a href="{% url 'book_detail' review.book.id %}" style = "color: #1f1f1f; text-decoration: none;">
+                                            {{ review.book.title }}
+                                        </a>
+                                    </h5>
+                                    <p class="text-muted small">{{ review.book.author }}</p>
+                                    <div class="rating-stars">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    {% if review.text %}
+                                    <p class="mt-2">{{ review.text|truncatewords:20 }}</p>
+                                    {% endif %}
+                                    <small class="text-muted">{{ review.created_at|timesince }} назад</small>
+                                </div>
+                            </div>
+                            <hr>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">Вы еще не оставили ни одной рецензии.</p>
+                        <a href="{% url 'home' %}" class="btn btn-primary btn-sm">Оценить книгу</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Избранные книги -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-heart"></i> Избранные книги</h4>
+                    </div>
+                    <div class="card-body">
+                        {% for book in favorite_books %}
+                        <div class="book-item mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'book_detail' book.id %}">
+                                        <strong>{{ book.title }}</strong>
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ book.author }}</small>
+                                </div>
+                                <a href="{% url 'remove_from_favorites' book.id %}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Удалить из избранного?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">У вас пока нет избранных книг.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Прочитанные книги -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-check-circle"></i> Прочитанные книги</h4>
+                    </div>
+                    <div class="card-body">
+                        {% for book in user_profile.read_books.all %}
+                        <div class="book-item mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'book_detail' book.id %}">
+                                        {{ book.title }}
+                                    </a>
+                                    <small class="text-muted"> - {{ book.author }}</small>
+                                </div>
+                                <a href="{% url 'remove_from_read' book.id %}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Удалить книгу «{{ book.title }}» из прочитанных?')"
+                                   title="Удалить из прочитанных">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">Вы еще не отметили ни одной прочитанной книги.</p>
+                        <small class="text-muted">Оцените книгу, и она появится здесь.</small>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
